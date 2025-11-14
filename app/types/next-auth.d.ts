@@ -1,36 +1,3 @@
-// import NextAuth from "next-auth";
-
-// declare module "next-auth" {
-//   interface Session {
-//     jwt?: string;
-//     user: {
-//       id: number;
-//       email: string;
-//       username: string;
-//       roleId: number;
-//     }
-//   }
-
-//   interface User {
-//     id: number;
-//     email: string;
-//     username: string;
-//     roleId: number;
-//     token: string;
-//     password?: string;
-//   }
-// }
-
-// declare module "next-auth/jwt" {
-//   interface JWT {
-//     jwt?: string;
-//     email: string;
-//     username: string;
-//     roleId: number;
-//   }
-// }
-
-
 import NextAuth, { DefaultSession, DefaultUser } from "next-auth";
 
 declare module "next-auth" {
