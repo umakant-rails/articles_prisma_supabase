@@ -14,6 +14,7 @@ export async function GET() {
         include: {
           author: true,
           tag: true,
+          user: true
         },
       });
     } else {

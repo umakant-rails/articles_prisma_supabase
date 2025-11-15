@@ -3,7 +3,7 @@
 import { useAppDispatch, useAppSelector } from "@/store";
 import { useEffect } from "react";
 import Link from "next/link";
-import { getPbArticle } from "@/app/slilces/public/publicArticleSlice";
+import { getPbArticle } from "@/app/slices/public/publicArticleSlice";
 import { useParams } from "next/navigation";
 
 export default function ArticleShow() {

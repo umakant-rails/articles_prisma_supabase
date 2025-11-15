@@ -4,10 +4,10 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosResponse } from "axios";
 
 export const getArticles = createAsyncThunk(
-  "adminAuthor/getArticles",
+  "article/getArticles",
   async (params: Record<string, any> | undefined, { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.get(`/api/admin/articles`);
+      const response: AxiosResponse = await axiosObj.get(`/api/users/articles`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -21,10 +21,10 @@ export const getArticles = createAsyncThunk(
 );
 
 export const getArticle = createAsyncThunk(
-  "adminAuthor/getArticle",
+  "article/getArticle",
   async (id: string, { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.get(`/api/admin/articles/${id}`);
+      const response: AxiosResponse = await axiosObj.get(`/api/users/articles/${id}`);
 
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
@@ -39,10 +39,10 @@ export const getArticle = createAsyncThunk(
 );
 
 export const getnewArticleData = createAsyncThunk(
-  "adminAuthor/getnewArticleData",
+  "article/getnewArticleData",
   async (id: Record<string, any> | null, { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.get(`/api/admin/articles/new`);
+      const response: AxiosResponse = await axiosObj.get(`/api/users/articles/new`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -56,10 +56,10 @@ export const getnewArticleData = createAsyncThunk(
 );
 
 export const createArticle = createAsyncThunk(
-  "adminAuthor/createArticle",
+  "article/createArticle",
   async (form: NewArticle,  { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.post(`/api/admin/articles`, form);
+      const response: AxiosResponse = await axiosObj.post(`/api/users/articles`, form);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -72,12 +72,12 @@ export const createArticle = createAsyncThunk(
   }
 );
 
-export const updateAdminArticle = createAsyncThunk(
-  "adminAuthor/updateAdminArticle",
+export const updateArticle = createAsyncThunk(
+  "article/updateArticle",
   async ({ id, form }: UpdateArticle,  { dispatch, rejectWithValue }) => {
     try {
       // Optional: build query string if params exist
-      const response: AxiosResponse = await axiosObj.put(`/api/admin/articles/${id}`, form);
+      const response: AxiosResponse = await axiosObj.put(`/api/users/articles/${id}`, form);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -90,11 +90,11 @@ export const updateAdminArticle = createAsyncThunk(
   }
 );
 
-export const deleteAdminArticle = createAsyncThunk(
-  "adminAuthor/deleteAdminArticle",
-  async (id: Number,  { dispatch, rejectWithValue }) => {
+export const deleteArticle = createAsyncThunk(
+  "article/deleteArticle",
+  async (id: number,  { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.delete(`/api/admin/articles/${id}`);
+      const response: AxiosResponse = await axiosObj.delete(`/api/users/articles/${id}`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -122,8 +122,8 @@ const initialState: ArticleDataState = {
   article: null
 };
 
-const adminArticleSlice = createSlice({
-  name: "adminArticle",
+const articleSlice = createSlice({
+  name: "article",
   initialState,
   reducers: {},
   extraReducers(builder) {
@@ -145,11 +145,11 @@ const adminArticleSlice = createSlice({
       // state.article = action.payload.article;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     })
-     .addCase(updateAdminArticle.fulfilled, (state, action: PayloadAction<{ article: Article}>) => {
+     .addCase(updateArticle.fulfilled, (state, action: PayloadAction<{ article: Article}>) => {
       state.article = action.payload.article;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     })
   }
 });
 
-export default adminArticleSlice.reducer;
+export default articleSlice.reducer;

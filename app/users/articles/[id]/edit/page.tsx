@@ -3,13 +3,13 @@ import React, { useState, useEffect } from 'react';
 import { Article, Author, NewArticle, Tag } from '@/app/utils/interfaces';
 import { useParams, useRouter} from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { getArticle, updateAdminArticle } from '@/app/slilces/admin/adminArticleSlice';
-import { getAdminAuthors } from '@/app/slilces/admin/adminAuthorSlice';
-import { getAdminTags } from '@/app/slilces/admin/adminTagSlice';
+import { getArticle, updateArticle } from '@/app/slices/users/articleSlice';
+import { getAuthors } from '@/app/slices/users/authorSlice';
+import { getTags } from '@/app/slices/users/tagSlice';
 
 const articleObj: NewArticle = { 
-  authorId: null,
-  userId: 1,
+  authorId: 0,
+  userId: 0,
   tagId: null,
   title: "",
   content: "",
@@ -22,23 +22,28 @@ const ArticleEdit = () => {
   const [formValues, setFormValues] = useState<NewArticle>(articleObj);
   const [authors, setAuthors] = useState<Author[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
-  const {article} = useAppSelector( state => state.adminArticle);
+
+  const {article} = useAppSelector( state => state.article);
 
   useEffect(() => {
-    dispatch(getAdminAuthors()).then(response => setAuthors(response.payload.authors) );
-    dispatch(getAdminTags()).then(response => setTags(response.payload.tags) );
+    dispatch(getAuthors()).then(response => setAuthors(response.payload.authors) );
+    dispatch(getTags()).then(response => setTags(response.payload.tags) );
     const newId = String(id)
     dispatch(getArticle(newId)).then(response => {
-      const article = response.payload.article;
-      setFormValues({...formValues,
-        authorId: article.authorId || '',
-        tagId: article.tagId || '',
-        title: article.title,
-        content: article.content,
-      })
+      const article = response.payload?.article;
+      if(article){
+        setFormValues({...formValues,
+          authorId: article.authorId || '',
+          tagId: article.tagId || '',
+          title: article.title,
+          content: article.content,
+        });
+      } else {
+        router.push('/users/articles')
+      }
     })
   }, [id]);
-  // const fetchArticles = async () => { dispatch(getArticles()); };
+  
   const onInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
     setFormValues({ ...formValues, [name]: value });
@@ -49,11 +54,12 @@ const ArticleEdit = () => {
 
   const onArticleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    dispatch(updateAdminArticle({id: Number(id), form :formValues})).then(res => {
-      router.push('/admin/articles');
+    dispatch(updateArticle({id: Number(id), form :formValues})).then(res => {
+      router.push('/users/articles');
+    }).catch( (error: any) => {
+      console.log(error);
     })
   }
-
 
   return (
     <div className='grid md:grid-cols-12'>

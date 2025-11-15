@@ -1,7 +1,7 @@
 'use client';
 import { useAppDispatch, useAppSelector } from "@/store";
 import { useEffect } from "react";
-import { getPbArticles } from "@/app/slilces/public/publicArticleSlice";
+import { getPbArticles } from "@/app/slices/public/publicArticleSlice";
 import Link from "next/link";
 
 export default function ArticleList() {

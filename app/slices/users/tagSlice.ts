@@ -4,30 +4,13 @@ import { getParamsStringFromHash } from "../../utils/utilityFunctions";
 import { AxiosResponse } from "axios";
 import { NewTag, Tag, UpdateTag } from "@/app/utils/interfaces";
 
-// import { showError, showMessage } from "../messageSlice";
-
-// export const getAdminTags1 = createAsyncThunk(
-//   "adminTag/getAdminTags",
-//   async ( params: Record<string, any> | undefined, {dispatch, rejectWithValue }) => {
-//     try {
-//       // const paramsStr = getParamsStringFromHash(params)
-//       const paramsStr = params ? getParamsStringFromHash(params) : "";
-//       const response = await fetch(`/admin/tags`);
-//       // dispatch(showMessage(response.data));
-//       return response.data;
-//     } catch (error) {
-//       dispatch(showError(error.message));
-//       return rejectWithValue(error.message);
-//     }
-//   }
-// );
-export const getAdminTags = createAsyncThunk(
-  "adminTag/getAdminTags",
+export const getTags = createAsyncThunk(
+  "tag/getTags",
   async (params: Record<string, any> | undefined, { dispatch, rejectWithValue }) => {
     try {
       // Optional: build query string if params exist
       const paramsStr = params ? getParamsStringFromHash(params) : "";
-      const response: AxiosResponse = await axiosObj.get(`/api/admin/tags`);
+      const response: AxiosResponse = await axiosObj.get(`/api/users/tags`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -41,7 +24,7 @@ export const getAdminTags = createAsyncThunk(
 );
 
 // export const approveToTag = createAsyncThunk(
-//   "adminTag/approveToTag",
+//   "tag/approveToTag",
 //   async ({id, params}, {dispatch, rejectWithValue }) => {
 //     try {
 //       const response = await axiosObj.post(`/admin/tags/${id}/tag_approved`, params);
@@ -54,8 +37,8 @@ export const getAdminTags = createAsyncThunk(
 //   }
 // );
 
-// export const updateAdminTag = createAsyncThunk(
-//   "adminTag/updateAdminTag",
+// export const updateTag = createAsyncThunk(
+//   "tag/updateTag",
 //   async ({id, form}, {dispatch, rejectWithValue }) => {
 //     try {
 //       const response = await axiosObj.put(`/admin/tags/${id}`, {tag: form});
@@ -68,12 +51,12 @@ export const getAdminTags = createAsyncThunk(
 //   }
 // );
 // async ({ id, form }: { id: string | number; form: FormData })
-// interface UpdateAdminTagArgs { id: string | number; form: FormData; }
-export const createAdminTag = createAsyncThunk(
-  "adminTag/createAdminTag",
+// interface UpdateTagArgs { id: string | number; form: FormData; }
+export const createTag = createAsyncThunk(
+  "tag/createTag",
   async ( form: NewTag,  { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.post(`/api/admin/tags/`, form);
+      const response: AxiosResponse = await axiosObj.post(`/api/users/tags/`, form);
 
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
@@ -87,12 +70,12 @@ export const createAdminTag = createAsyncThunk(
   }
 );
 
-export const updateAdminTag = createAsyncThunk(
-  "adminTag/updateAdminTag",
+export const updateTag = createAsyncThunk(
+  "tag/updateTag",
   async ({ id, form }: UpdateTag,  { dispatch, rejectWithValue }) => {
     try {
       // Optional: build query string if params exist
-      const response: AxiosResponse = await axiosObj.put(`/api/admin/tags/${id}`, form);
+      const response: AxiosResponse = await axiosObj.put(`/api/users/tags/${id}`, form);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -105,8 +88,8 @@ export const updateAdminTag = createAsyncThunk(
   }
 );
 
-// export const deleteAdminTag = createAsyncThunk(
-//   "adminTag/deleteAdminTag",
+// export const deleteTag = createAsyncThunk(
+//   "tag/deleteTag",
 //   async (id, {dispatch, rejectWithValue }) => {
 //     try {
 //       const response = await axiosObj.delete(`/admin/tags/${id}`);
@@ -119,11 +102,11 @@ export const updateAdminTag = createAsyncThunk(
 //   }
 // );
 
-export const deleteAdminTag = createAsyncThunk(
-  "adminTag/deleteAdminTag",
+export const deleteTag = createAsyncThunk(
+  "tag/deleteTag",
   async (id: Number,  { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.delete(`/api/admin/tags/${id}`);
+      const response: AxiosResponse = await axiosObj.delete(`/api/users/tags/${id}`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -146,16 +129,16 @@ export const deleteAdminTag = createAsyncThunk(
     }
   }
 );
-interface AdminTagsState {loading: Boolean; tags: Tag[]; updatedTag: Tag | null}
-const initialState : AdminTagsState = {loading: false, tags: [], updatedTag: null};
+interface TagsState {loading: Boolean; tags: Tag[]; updatedTag: Tag | null}
+const initialState : TagsState = {loading: false, tags: [], updatedTag: null};
 
-const adminTagSlice = createSlice({
-  name: "adminTag",
+const tagSlice = createSlice({
+  name: "tag",
   initialState,
   reducers: {},
   extraReducers(builder) {
     builder
-    .addCase(getAdminTags.fulfilled, (state, action: PayloadAction<{ tags: Tag[] }>) => {
+    .addCase(getTags.fulfilled, (state, action: PayloadAction<{ tags: Tag[] }>) => {
       state.tags = action.payload.tags;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     })
@@ -169,34 +152,34 @@ const adminTagSlice = createSlice({
     //   state.loading = false;
     // })
 
-    .addCase(createAdminTag.pending, (state, action) => {
+    .addCase(createTag.pending, (state, action) => {
       state.loading = true;
-    }).addCase(createAdminTag.fulfilled, (state, action) => {
+    }).addCase(createTag.fulfilled, (state, action) => {
       // state.updatedTag = action.payload.tag;
       state.loading = false;
-    }).addCase(createAdminTag.rejected, (state, action) => {
+    }).addCase(createTag.rejected, (state, action) => {
       state.loading = false;
     })
 
-    .addCase(updateAdminTag.pending, (state, action) => {
+    .addCase(updateTag.pending, (state, action) => {
       state.loading = true;
-    }).addCase(updateAdminTag.fulfilled, (state, action) => {
+    }).addCase(updateTag.fulfilled, (state, action) => {
       state.updatedTag = action.payload.tag;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
       state.loading = false;
-    }).addCase(updateAdminTag.rejected, (state, action) => {
+    }).addCase(updateTag.rejected, (state, action) => {
       state.loading = false;
     })
     
-    // .addCase(deleteAdminTag.pending, (state, action) => {
+    // .addCase(deleteTag.pending, (state, action) => {
     //   state.loading = true;
-    // }).addCase(deleteAdminTag.fulfilled, (state, action) => {
+    // }).addCase(deleteTag.fulfilled, (state, action) => {
     //   for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     //   state.loading = false;
-    // }).addCase(deleteAdminTag.rejected, (state, action) => {
+    // }).addCase(deleteTag.rejected, (state, action) => {
     //   state.loading = false;
     // });
   },
 });
 
-export default adminTagSlice.reducer;
+export default tagSlice.reducer;

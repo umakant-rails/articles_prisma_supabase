@@ -1,63 +1,50 @@
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { useDispatch, useSelector } from 'react-redux';
-import { NewTag, Tag, UpdateTag } from '@/app/utils/interfaces';
-import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
-import { createAdminTag, deleteAdminTag, getAdminTags, updateAdminTag } from '@/app/slilces/admin/adminTagSlice';
+import { Dialog, DialogPanel } from '@headlessui/react';
+import { createTag, deleteTag, getTags, updateTag } from '@/app/slices/users/tagSlice';
 import { useAppDispatch, useAppSelector } from '@/store';
-// import { ITEM_PER_PAGE } from '@/utils/types';
-// import Pagination from '@/app/shared/Pagination';
-// import { ReactTransliterate } from "react-transliterate";
-// import { confirmBeforeDeletion } from '@/utils/utilityFunctions';
-// import { 
-//   deleteTag, 
-//   getTags, 
-//   createTag, 
-//   updateTag 
-// } from '@/slices/user/userTagSlice';
-
-const tagObj = {name: ''};
+import { NewTag, Tag, UpdateTag } from '@/app/utils/interfaces';
+import { confirmBeforeDeletion } from '@/app/utils/utilityFunctions';
 
 const TagList = () => {
   const dispatch = useAppDispatch();
-  const aphabetList = "अ इ उ ऋ ए क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श ष स ह क्ष त्र ज्ञ श्र".split(' ');
-  const [currentPage, setCurrentPage] = useState(1);
   const tagObj: NewTag = {name: ''};
   const [open, setOpen] = useState(false)
   const [tagList, setTagList] = useState<Tag []>([]);
   const [isLoading, setIsLoading] = useState<Boolean>(false);
-  const [totalTagQnty, setTotalTagQnty] = useState(0);
 
   const [formValues, setFormValues] = useState<NewTag>(tagObj);
   const [editableTag, setEditableTag] = useState<Tag>();
   const drawerCloseBtn = useRef(null);
-  const { tags } = useAppSelector( state => state.adminTag);
+  const { tags } = useAppSelector( state => state.tag);
 
   useEffect( () => { getAllTags(); }, []);
 
   const getAllTags = () => {
-    dispatch(getAdminTags({})).then( res => { setTagList(res?.payload.tags); });
+    dispatch(getTags({})).then( res => { setTagList(res?.payload.tags); });
   }
   const setTagForEditing = (id: number) => {
     const tagForEditing = tagList.find( tag => tag.id === id)
+
     setEditableTag(tagForEditing);
     setFormValues( {...formValues, name: tagForEditing?.name || ''});
   }
   const deleteToTag = (id: number) => {
-    dispatch(deleteAdminTag(id)).then(res => {
-      const data = res.payload;
-      const udpateList = tagList.filter(tag => tag.id !== id );
-      setTagList(udpateList);
-    })
+    if(confirmBeforeDeletion()){
+      dispatch(deleteTag(id)).then(res => {
+        const data = res.payload;
+        const udpateList = tagList.filter(tag => tag.id !== id );
+        setTagList(udpateList);
+      });
+    }
   }
 
   const updateToTag = async (e: React.MouseEvent<HTMLButtonElement>) => {
     setIsLoading(true);
-    if(!editableTag?.id) {return}
+    if(!editableTag?.id) { return; }
 
-    dispatch(updateAdminTag({ id: editableTag.id, form: formValues })).then(res => {
+    dispatch(updateTag({ id: editableTag.id, form: formValues })).then(res => {
       const data = res.payload;
       const udpateList = tagList.map(tag =>
         tag.id === data.tag.id ? data.tag : tag
@@ -70,7 +57,7 @@ const TagList = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    dispatch(createAdminTag(formValues)).then(res => {
+    dispatch(createTag(formValues)).then(res => {
       const tag = res.payload.tag;
       getAllTags();
       setOpen(false); setFormValues(tagObj);
@@ -123,7 +110,7 @@ const TagList = () => {
                             <div className='col-span-12'>
                               <input
                                 value={formValues.name || ''}
-                                onChange={e => { setFormValues(formValues => ({...formValues, name: e.target.value})) }}
+                                onChange={e => { setFormValues((formValues: NewTag) => ({...formValues, name: e.target.value})) }}
                                 type="text"
                                 className={`block w-full p-2.5 text-gray-900 border border-gray-300 
                                   rounded bg-gray-50 focus:ring-blue-500 focus:border-blue-500 
@@ -213,7 +200,7 @@ const TagList = () => {
                     tagList.length > 0 ? tagList.map( (tag, index) => 
                      <tr key={index} 
                         className="border-b border-gray-400 text-gray-800 cursor-pointer" >
-                        <td className='px-2 py-3'>{(currentPage-1)*10 + (index+1)}</td>
+                        <td className='px-2 py-3'>{index+1}</td>
                         <td
                           className="px-2 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                             {tag.name}

@@ -2,17 +2,17 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { deleteAdminArticle, getArticles } from '@/app/slilces/admin/adminArticleSlice';
+import { deleteArticle, getArticles } from '@/app/slices/users/articleSlice';
 
 const AritcleList = () => {
   const dispatch = useAppDispatch();
-  const { articles } = useAppSelector(state => state.adminArticle);
+  const { articles } = useAppSelector(state => state.article);
 
   useEffect( () => { fetchArticles(); }, []);
   const fetchArticles = async () => { dispatch(getArticles()); };
   
-  const deleteArticle = async (id: number) => {
-    dispatch(deleteAdminArticle(id)).then( async (res) => {
+  const deleteToArticle = async (id: number) => {
+    dispatch(deleteArticle(id)).then( async (res) => {
       await fetchArticles();
     });
   }
@@ -74,14 +74,14 @@ const AritcleList = () => {
                     </td>
                     <td className="py-4 pr-4 pl-3 text-right text-base font-medium whitespace-nowrap sm:pr-0">
                       <Link
-                        href={`/admin/articles/${article.id}/edit`}
+                        href={`/users/articles/${article.id}/edit`}
                         className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                       >
                         Edit<span className="sr-only">, {article.id}</span>
                       </Link>
                       <button
                         type="button"
-                        onClick={e => deleteArticle(article.id)}
+                        onClick={e => deleteToArticle(article.id)}
                         className=" ms-4 text-red-600 hover:text-red-900 dark:text-ted-400 dark:hover:text-red-300"
                       >
                         Delete

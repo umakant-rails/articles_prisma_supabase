@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Editor } from 'primereact/editor';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { NewArticle } from '@/app/utils/interfaces';
-import { createArticle, getnewArticleData } from '@/app/slilces/admin/adminArticleSlice';
+import { createArticle, getnewArticleData } from '@/app/slices/users/articleSlice';
 import { useRouter } from 'next/navigation';
 
 
@@ -21,7 +21,7 @@ const AddArticle = () => {
 	const dispatch = useAppDispatch();
 	const router = useRouter();
 	const [formValues, setFormValues] = useState<NewArticle>(articleObj);
-	const {tags, authors} = useAppSelector(state => state.adminArticle)
+	const {tags, authors} = useAppSelector(state => state.article)
 
 	useEffect(() => {dispatch(getnewArticleData({})); }, []);
 

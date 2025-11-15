@@ -4,13 +4,13 @@ import { getParamsStringFromHash } from "../../utils/utilityFunctions";
 import { AxiosResponse } from "axios";
 import { NewAuthor, Author, UpdateAuthor } from "@/app/utils/interfaces";
 
-export const getAdminAuthors = createAsyncThunk(
-  "adminAuthor/getAdminAuthors",
+export const getAuthors = createAsyncThunk(
+  "author/getAuthors",
   async (params: Record<string, any> | undefined, { dispatch, rejectWithValue }) => {
     try {
       // Optional: build query string if params exist
       const paramsStr = params ? getParamsStringFromHash(params) : "";
-      const response: AxiosResponse = await axiosObj.get(`/api/admin/authors`);
+      const response: AxiosResponse = await axiosObj.get(`/api/users/authors`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -23,11 +23,11 @@ export const getAdminAuthors = createAsyncThunk(
   }
 );
 
-export const createAdminAuthor = createAsyncThunk(
-  "adminAuthor/createAdminAuthor",
+export const createAuthor = createAsyncThunk(
+  "author/createAuthor",
   async ( form: NewAuthor,  { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.post(`/api/admin/authors/`, form);
+      const response: AxiosResponse = await axiosObj.post(`/api/users/authors/`, form);
       
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
@@ -42,12 +42,12 @@ export const createAdminAuthor = createAsyncThunk(
   }
 );
 
-export const updateAdminAuthor = createAsyncThunk(
-  "adminAuthor/updateAdminAuthor",
+export const updateAuthor = createAsyncThunk(
+  "author/updateAuthor",
   async ({ id, form }: UpdateAuthor,  { dispatch, rejectWithValue }) => {
     try {
       // Optional: build query string if params exist
-      const response: AxiosResponse = await axiosObj.put(`/api/admin/authors/${id}`, form);
+      const response: AxiosResponse = await axiosObj.put(`/api/users/authors/${id}`, form);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -60,11 +60,11 @@ export const updateAdminAuthor = createAsyncThunk(
   }
 );
 
-export const deleteAdminAuthor = createAsyncThunk(
-  "adminAuthor/deleteAdminAuthor",
+export const deleteAuthor = createAsyncThunk(
+  "author/deleteAuthor",
   async (id: Number,  { dispatch, rejectWithValue }) => {
     try {
-      const response: AxiosResponse = await axiosObj.delete(`/api/admin/authors/${id}`);
+      const response: AxiosResponse = await axiosObj.delete(`/api/users/authors/${id}`);
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -76,16 +76,16 @@ export const deleteAdminAuthor = createAsyncThunk(
     }
   }
 );
-interface AdminAuthorsState {loading: Boolean; authors: Author[]; updatedAuthor: Author | null}
-const initialState : AdminAuthorsState = {loading: false, authors: [], updatedAuthor: null};
+interface AuthorsState {loading: Boolean; authors: Author[]; updatedAuthor: Author | null}
+const initialState : AuthorsState = {loading: false, authors: [], updatedAuthor: null};
 
-const adminAuthorSlice = createSlice({
-  name: "adminAuthor",
+const authorSlice = createSlice({
+  name: "author",
   initialState,
   reducers: {},
   extraReducers(builder) {
     builder
-    .addCase(getAdminAuthors.fulfilled, (state, action: PayloadAction<{ authors: Author[] }>) => {
+    .addCase(getAuthors.fulfilled, (state, action: PayloadAction<{ authors: Author[] }>) => {
       state.authors = action.payload.authors;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     })
@@ -99,22 +99,22 @@ const adminAuthorSlice = createSlice({
     //   state.loading = false;
     // })
 
-    .addCase(createAdminAuthor.pending, (state, action) => {
+    .addCase(createAuthor.pending, (state, action) => {
       state.loading = true;
-    }).addCase(createAdminAuthor.fulfilled, (state, action) => {
+    }).addCase(createAuthor.fulfilled, (state, action) => {
       // state.updatedAuthor = action.payload.author;
       state.loading = false;
-    }).addCase(createAdminAuthor.rejected, (state, action) => {
+    }).addCase(createAuthor.rejected, (state, action) => {
       state.loading = false;
     })
 
-    .addCase(updateAdminAuthor.pending, (state, action) => {
+    .addCase(updateAuthor.pending, (state, action) => {
       state.loading = true;
-    }).addCase(updateAdminAuthor.fulfilled, (state, action) => {
+    }).addCase(updateAuthor.fulfilled, (state, action) => {
       state.updatedAuthor = action.payload.author;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
       state.loading = false;
-    }).addCase(updateAdminAuthor.rejected, (state, action) => {
+    }).addCase(updateAuthor.rejected, (state, action) => {
       state.loading = false;
     })
     
@@ -129,4 +129,4 @@ const adminAuthorSlice = createSlice({
   },
 });
 
-export default adminAuthorSlice.reducer;
+export default authorSlice.reducer;

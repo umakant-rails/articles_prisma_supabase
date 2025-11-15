@@ -1,5 +1,5 @@
-import { InferInsertModel, InferSelectModel, relations } from "drizzle-orm";
-import { articles, authors, tags, users } from "@/db/schema";
+import { Prisma } from "../generated/prisma/client";
+
 export interface Request { method: string; url: string; }
 
 export type RegisterForm = {
@@ -20,24 +20,28 @@ export type RegisterErrors = {
 export type LoginForm = {email: string, password: string}
 
 export type CurrentUser = {id:number, email:string, username: string, roleId: number}
-export type User = InferSelectModel<typeof users>;
-export type NewUser = InferInsertModel<typeof users>;
+export type User = CurrentUser;
+export type NewUser = {email:string, username: string, roleId: number, password: string};
 export type UpdateUser = {id: number, form: FormData | Partial<NewUser>;}
 
-export type Article = InferSelectModel<typeof articles>;
-export type NewArticle = InferInsertModel<typeof articles>;
-export type UpdateArticle = {
+export type Article = {
   id: number, 
-  // authorId: number, 
-  // userId: number,
-  // tagId?: number | null,
-  form: Partial<NewArticle>;
-}
+  title: string, 
+  content: string, 
+  authorId: number | null, 
+  tagId: number | null, 
+  userId: number,
+  tag?: Tag,
+  author?: Author,
+  user?: User
+};
+export type NewArticle = {title: string, content: string, authorId: number, tagId: number | null, userId: number};
+export type UpdateArticle = {id: number, form: Partial<NewArticle>}
 
-export type Tag = InferSelectModel<typeof tags>;
-export type NewTag = InferInsertModel<typeof tags>;
-export type UpdateTag = {id: number, form: FormData | Partial<NewTag>;}
+export type Tag = {id:number, name:string};
+export type NewTag = {name:string};
+export type UpdateTag = {id: number, form: FormData | Partial<NewTag>}
 
-export type Author = InferSelectModel<typeof authors>;
-export type NewAuthor = InferInsertModel<typeof authors>;
+export type Author = {id:number, name:string, biography: string};
+export type NewAuthor = {name:string, biography: string};
 export type UpdateAuthor = {id: number, form: FormData | Partial<NewAuthor>;}

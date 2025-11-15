@@ -9,7 +9,7 @@ export const userRegister = createAsyncThunk(
   async (form: RegisterForm, {dispatch, rejectWithValue }) => {
     try {
       form['roleId'] = 2;
-      const response: AxiosResponse = await axiosObj.post(`/api/users/register`, form);
+      const response: AxiosResponse = await axiosObj.post(`/api/auth/register`, form);
       // dispatch(showMessage(response.data));
       return response.data;
     } catch (error: any) {
@@ -18,88 +18,6 @@ export const userRegister = createAsyncThunk(
     }
   }
 );
-
-// export const userLogout = () => async dispatch => {
-//   try {
-//     const response = await axiosObj.delete(`/users/logout`);
-//     return response;
-//   } catch (error) {
-//     dispatch(showError(error.message));
-//   }
-// }
-
-// export const updatePassword = createAsyncThunk(
-//   "auth/updatePassword",
-//   async (formValues, {dispatch, rejectWithValue }) => {
-//     try {
-//       const response = await axiosObj.put('/users/password', {user: formValues});
-//       dispatch(showMessage(response.data));
-//       return response.data;
-//     } catch (error) {
-//       dispatch(showError(error.message));
-//       return rejectWithValue(error.message);
-//     }
-//   }
-// );
-
-// export const updatePasswordByToken = createAsyncThunk(
-//   "auth/updatePasswordByToken",
-//   async (formValues, {dispatch, rejectWithValue }) => {
-//     try {
-//       const response = await axiosObj.put('/users/password', {user: formValues});
-//       dispatch(showMessage(response.data));
-//       return response.data;
-//     } catch (error) {
-//       dispatch(showError(error.message));
-//       return rejectWithValue(error.message);
-//     }
-//   }
-// );
-
-// export const sendPasswordToken = createAsyncThunk(
-//   "auth/sendPasswordToken",
-//   async ({form}, {dispatch, rejectWithValue }) => {
-//     try {
-//       const response = await axiosObj.post('/users/password', {user: form});
-//       dispatch(showMessage(response.data));
-//       return response.data;
-//     } catch (error) {
-//       dispatch(showError(error.message));
-//       return rejectWithValue(error.message);
-//     }
-//   }
-// );
-
-// export const confirmUserAccount = createAsyncThunk(
-//   "auth/confirmUserAccount",
-//   async (token, {dispatch, rejectWithValue }) => {
-//     try {
-//       const response = await axiosObj.get(`/users/confirmation?confirmation_token=${token}`);
-//       dispatch(showMessage(response.data));
-//       return response.data;
-//     } catch (error) {
-//       dispatch(showError(error.message));
-//       return rejectWithValue(error.message);
-//     }
-//   }
-// );
-
-// /* send response back to caller component */
-// export const getUserRole = () => async dispatch => {
-//   try {
-//     const response = await axiosObj.post(`/users/get_role`);
-//     return response;
-//   } catch (error) {
-//     dispatch(showError(error.message));
-//   }
-// }
-
-
-// /* send response back to caller component */
-// export const getCurrentUser = () => async dispatch => {
-//   return await axiosObj.get('/current_user');
-// }
-
 const initialState = {
   error: "", loading: false, password_token_sent: false,
 };

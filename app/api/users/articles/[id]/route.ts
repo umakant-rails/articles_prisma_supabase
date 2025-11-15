@@ -11,13 +11,22 @@ export async function GET(request: Request, context : { params: { id: string } }
     const { id } = await context.params;
     const articleId = await Number(id);
     const userId = user?.id as number;
+    let article = null;
 
-    const article = await prisma.article.findFirst({
-      where: {
-        id: articleId,
-        userId: userId,
-      },
-    });
+    if(user?.roleId === 1){
+      article = await prisma.article.findFirst({
+        where: {
+          id: articleId
+        },
+      });
+    } else {
+      article = await prisma.article.findFirst({
+        where: {
+          id: articleId,
+          userId: userId,
+        },
+      });
+    }
 
     if (!article) {
       return NextResponse.json(

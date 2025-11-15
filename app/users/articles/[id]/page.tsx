@@ -1,5 +1,5 @@
 'use client';
-import { getArticle } from '@/app/slilces/admin/adminArticleSlice';
+import { getArticle } from '@/app/slices/users/articleSlice';
 import { useAppDispatch, useAppSelector } from '@/store';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -9,7 +9,7 @@ const AritcleShow = () => {
   const dispatch = useAppDispatch();
   const { id } = useParams();
   const newId = id as string;
-  const { article } = useAppSelector(state => state.adminArticle);
+  const { article } = useAppSelector(state => state.article);
 
   useEffect( () => { dispatch(getArticle(newId)); }, []);
 

@@ -210,9 +210,7 @@ const AdminSideBar: React.FC<AdminNavbarProps> = ({ sidebarOpen, setSidebarOpen 
                             <DisclosurePanel as="ul" className="mt-1 px-1">
                               {item.childs.map((subItem) => (
                                 <li key={subItem.label} className='bg-gray-700 mb-1'>
-                                  <DisclosureButton
-                                    as="a"
-                                    href={subItem.href}
+                                  <Link href={subItem.href} 
                                     className={`
                                       block rounded-md py-2 pr-2 pl-9 text-sm/6 text-gray-400 font-bold b 
                                       ${
@@ -223,7 +221,7 @@ const AdminSideBar: React.FC<AdminNavbarProps> = ({ sidebarOpen, setSidebarOpen 
                                     `}
                                   >
                                     {subItem.label}
-                                  </DisclosureButton>
+                                  </Link>
                                 </li>
                               ))}
                             </DisclosurePanel>
