@@ -17,14 +17,12 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "./[...nextauth]/route";
 import { NextResponse } from "next/server";
-import type { Session } from "next-auth";
 import { CurrentUser } from "@/app/utils/interfaces";
 
 export type GetCurrentUserResult ={ user: CurrentUser | null; response: NextResponse | null }; 
 
 export async function getCurrentUser( requireAuth = true ): Promise<GetCurrentUserResult> {
   const session = await getServerSession(authOptions);
-
   if (!session?.user?.id) {
     return {
       user: null,

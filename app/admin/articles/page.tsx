@@ -16,12 +16,12 @@ const AritcleList = () => {
       await fetchArticles();
     });
   }
-
+console.log(articles)
   return (
     <div className="px-4 sm:px-6 lg:px-8">
       <div className="sm:flex sm:items-center">
         <div className="sm:flex-auto">
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white">रचना सूची</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Article List</h1>
         </div>
         <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
           <Link href={`/admin/articles/new`}
@@ -58,8 +58,8 @@ const AritcleList = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-white/10">
-                {articles.map((a, index) => {
-                  const article = a.article;
+                {articles?.map((article, index) => {
+
                   return <tr key={index}>
                     <td className="py-4 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-gray-900 sm:pl-0 dark:text-white">
                       {index+1}
@@ -68,10 +68,10 @@ const AritcleList = () => {
                       {article.title}
                     </td>
                      <td className="px-3 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
-                      {a?.author?.name}
+                      {article?.author?.name}
                     </td>
                     <td className="px-3 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
-                      {a?.tag?.name}
+                      {article?.tag?.name}
                     </td>
                     <td className="py-4 pr-4 pl-3 text-right text-sm font-medium whitespace-nowrap sm:pr-0">
                       <Link

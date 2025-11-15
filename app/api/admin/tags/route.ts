@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db/client";
-import { tags } from "@/db/schema";
 import { getAdmin } from "../../auth/getCurrentUser";
+import prisma from "@/lib/prisma";
 
 export async function GET() {
   try {
-    const tagsList = await db.select().from(tags);
+    const tagsList = await prisma.tag.findMany();
 
     return NextResponse.json({ success: true, tags: tagsList });
   } catch (error) {
@@ -24,14 +23,10 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const { name } = body;
+    
+    const newTag = await prisma.tag.create({ data: {name} }) 
 
-    // ✅ Insert article with Drizzle ORM
-    const newTag = await db
-      .insert(tags)
-      .values({ name })
-      .returning();
-
-    return NextResponse.json({ success: true, tag: newTag[0] });
+    return NextResponse.json({ success: true, tag: newTag });
   } catch (error) {
     console.error("Error inserting article:", error);
     return NextResponse.json(

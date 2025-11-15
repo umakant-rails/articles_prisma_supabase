@@ -11,7 +11,7 @@ export const getArticles = createAsyncThunk(
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
-
+      console.log(response, "+++++++++++++++++")
       const data = await response.data;
       return data;
     } catch (error: any) {
@@ -107,17 +107,12 @@ export const deleteAdminArticle = createAsyncThunk(
     }
   }
 );
-export interface ArticleWithRelations {
-  article: Article;
-  author: Author | null;
-  tag: Tag | null;
-}
 
 interface ArticleDataState {
   loading: Boolean; 
   authors: Author[]; 
   tags: Tag[]; 
-  articles: ArticleWithRelations[],
+  articles: Article[],
   article: Article | null
 }
 const initialState: ArticleDataState = {
@@ -134,7 +129,7 @@ const adminArticleSlice = createSlice({
   reducers: {},
   extraReducers(builder) {
     builder
-    .addCase(getArticles.fulfilled, (state, action: PayloadAction<{ articles: ArticleWithRelations[]}>) => {
+    .addCase(getArticles.fulfilled, (state, action: PayloadAction<{ articles: Article[]}>) => {
       state.articles = action.payload.articles;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     })

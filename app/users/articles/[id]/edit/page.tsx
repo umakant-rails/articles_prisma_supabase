@@ -1,10 +1,9 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
-import { supabase } from '@/app/lib/supabaseClient';
-import { Article, Author, NewArticle, Tag, UpdateArticle } from '@/app/utils/interfaces';
+import React, { useState, useEffect } from 'react';
+import { Article, Author, NewArticle, Tag } from '@/app/utils/interfaces';
 import { useParams, useRouter} from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { getArticle, getArticleBasicData, getArticles, updateAdminArticle } from '@/app/slilces/admin/adminArticleSlice';
+import { getArticle, updateAdminArticle } from '@/app/slilces/admin/adminArticleSlice';
 import { getAdminAuthors } from '@/app/slilces/admin/adminAuthorSlice';
 import { getAdminTags } from '@/app/slilces/admin/adminTagSlice';
 
@@ -61,7 +60,7 @@ const ArticleEdit = () => {
       <div className='md:col-start-2 md:col-span-10 shadow-2xl bg-white border border-gray-200 p-6'>
         <div className={`px-2 py-2 text-2xl text-blue-800 border-b-2 border-blue-500 shadow-lg 
           mb-5 font-bold bg-blue-50`}>
-          रचना अद्यतन फॉर्म
+          Article Edit Form
         </div>
         {
           !formValues.title && <div> Data is Loading ... </div>

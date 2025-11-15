@@ -172,7 +172,7 @@ const AuthorList = () => {
       <div className='md:col-start-2 md:col-span-10 shadow-2xl bg-white border border-gray-200 p-6'>
         <div className={`px-2 py-2 text-2xl text-blue-800 border-b-2 border-blue-500 shadow-lg 
           mb-5 font-bold bg-blue-50`}>
-          टैग्स सूची 
+          Author List
         </div>
         <section className="bg-gray-50">
           <div className="bg-white dark:bg-gray-800 relative sm:rounded-lg overflow-hidden">

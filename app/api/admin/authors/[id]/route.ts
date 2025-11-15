@@ -1,22 +1,22 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db/client";
-import { authors } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { getAdmin } from "@/app/api/auth/getCurrentUser";
+import prisma from "@/lib/prisma";
 
 export async function GET(request: Response, { params }: { params: { id: string } }) {
   try {
     const authorId = Number(params.id);
-    const result = await db.select().from(authors).where(eq(authors.id, authorId));
+    const author = await prisma.author.findFirst({
+      where: {id: authorId}
+    })
 
-    if (result.length === 0) {
+    if (!author) {
       return NextResponse.json(
         { success: false, message: "Author not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ success: true, author: result[0] });
+    return NextResponse.json({ success: true, author });
   } catch (error) {
     console.error("Error fetching author:", error);
     return NextResponse.json(
@@ -34,7 +34,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     const { id } = await context.params;
     const authorId = await Number(id);
     const body = await request.json();
-    const { name } = body;
+    const { name, biography } = body;
 
     if (!authorId) {
       return NextResponse.json(
@@ -43,13 +43,11 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
       );
     }
 
-    const updatedAuthor = await db
-      .update(authors)
-      .set({ name }) // fields to update
-      .where(eq(authors.id, authorId)) // condition
-      .returning();
-
-    return NextResponse.json({ success: true, author: updatedAuthor[0] });
+    const updatedAuthor = await prisma.author.update({
+      where: {id: authorId},
+      data: {name, biography}
+    })
+    return NextResponse.json({ success: true, author: updatedAuthor });
 
   } catch (error) {
     console.error("Error inserting article:", error);
@@ -78,12 +76,10 @@ export async function DELETE(
       );
     }
 
-    const deletedAuthor = await db
-      .delete(authors)
-      .where(eq(authors.id, authorId))
-      .returning();
+    const author  = prisma.author.findFirst({where: {id: authorId}});
+    const deletedAuthor = await prisma.author.deleteMany({ where: {id: authorId} })
 
-    if (deletedAuthor.length === 0) {
+    if (deletedAuthor.count === 0) {
       return NextResponse.json(
         { success: false, message: "Author not found" },
         { status: 404 }
@@ -93,7 +89,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       message: "Author deleted successfully",
-      author: deletedAuthor[0],
+      author
     });
   } catch (error) {
     console.error("Error deleting author:", error);

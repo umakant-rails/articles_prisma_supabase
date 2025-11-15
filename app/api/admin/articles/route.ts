@@ -1,8 +1,6 @@
-import { db } from "@/db/client";
-import { articles, authors, tags } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "../../auth/getCurrentUser";
+import prisma from "@/lib/prisma";
 
 export async function GET() {
   try {
@@ -12,22 +10,20 @@ export async function GET() {
     const userId = user?.id as number;
 
     if(user?.roleId === 1){
-      articlesList = await db.select({
-        article: articles,
-        author: authors,
-        tag: tags,
-      }).from(articles)
-      .leftJoin(authors, eq(articles.authorId, authors.id))
-      .leftJoin(tags, eq(articles.tagId, tags.id));
+      articlesList = await prisma.article.findMany({
+        include: {
+          author: true,
+          tag: true,
+        },
+      });
     } else {
-      articlesList = await db.select({
-        article: articles,
-        author: authors,
-        tag: tags,
-      }).from(articles)
-      .leftJoin(authors, eq(articles.authorId, authors.id))
-      .leftJoin(tags, eq(articles.tagId, tags.id))
-      .where(eq(articles.userId, userId));
+      articlesList = await prisma.article.findMany({
+        where: {userId},
+        include: {
+          author: true,
+          tag: true,
+        },
+      });
     }
 
     return NextResponse.json({ success: true, articles: articlesList });
@@ -55,10 +51,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const [newArticle] = await db
-      .insert(articles)
-      .values({title, content, authorId, tagId, userId})
-      .returning();
+    const newArticle =  await prisma.article.create({
+      data: {title, content, authorId, tagId, userId },
+    });
 
     return NextResponse.json({ success: true, article: newArticle });
   } catch (error) {

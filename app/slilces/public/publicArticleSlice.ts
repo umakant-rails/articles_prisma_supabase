@@ -39,17 +39,11 @@ export const getPbArticle = createAsyncThunk(
   }
 );
 
-export interface ArticleWithRelations {
-  article: Article;
-  author: Author | null;
-  tag: Tag | null;
-}
-
 interface ArticleDataState {
   loading: Boolean; 
   authors: Author[]; 
   tags: Tag[]; 
-  articles: ArticleWithRelations[],
+  articles: Article[],
   article: Article | null
 }
 const initialState: ArticleDataState = {
@@ -66,7 +60,7 @@ const publicArticleSlice = createSlice({
   reducers: {},
   extraReducers(builder) {
     builder
-    .addCase(getPbArticles.fulfilled, (state, action: PayloadAction<{ articles: ArticleWithRelations[]}>) => {
+    .addCase(getPbArticles.fulfilled, (state, action: PayloadAction<{ articles: Article[]}>) => {
       state.articles = action.payload.articles;
       // for (const [key, value] of Object.entries(action.payload)) { state[key] = value; }
     })

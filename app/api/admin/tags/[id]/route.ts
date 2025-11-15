@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db/client";
-import { tags } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { getAdmin } from "@/app/api/auth/getCurrentUser";
+import prisma from "@/lib/prisma";
 
 export async function GET(request: Response, { params }: { params: { id: string } }) {
   try {
     const tagId = Number(params.id);
-    const result = await db.select().from(tags).where(eq(tags.id, tagId));
+    const result = await prisma.tag.findMany({ where: {id: tagId}});
 
     if (result.length === 0) {
       return NextResponse.json(
@@ -31,7 +29,6 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     const {user, response} = await getAdmin();
     if(response) return response;
 
-
     const { id } = await context.params;
     const tagId = await Number(id);
     const body = await request.json();
@@ -44,13 +41,11 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
       );
     }
 
-    const updatedTag = await db
-      .update(tags)
-      .set({ name }) // fields to update
-      .where(eq(tags.id, tagId)) // condition
-      .returning();
-
-    return NextResponse.json({ success: true, tag: updatedTag[0] });
+    const updatedTag = await prisma.tag.update({
+      where: {id: tagId},
+      data: { name}
+    })
+    return NextResponse.json({ success: true, tag: updatedTag });
 
   } catch (error) {
     console.error("Error inserting article:", error);
@@ -69,7 +64,6 @@ export async function DELETE(
     const {user, response} = await getAdmin();
     if(response) return response;
     
-
     const { id } = await context.params;
     const tagId = Number(id);
 
@@ -79,13 +73,11 @@ export async function DELETE(
         { status: 400 }
       );
     }
+    
+    const tag = prisma.tag.findFirst({ where: {id: tagId}});
+    const deletedTag = await prisma.tag.deleteMany({ where: {id: tagId}})
 
-    const deletedTag = await db
-      .delete(tags)
-      .where(eq(tags.id, tagId))
-      .returning();
-
-    if (deletedTag.length === 0) {
+    if (deletedTag.count === 0) {
       return NextResponse.json(
         { success: false, message: "Tag not found" },
         { status: 404 }
@@ -95,7 +87,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       message: "Tag deleted successfully",
-      tag: deletedTag[0],
+      tag,
     });
   } catch (error) {
     console.error("Error deleting tag:", error);

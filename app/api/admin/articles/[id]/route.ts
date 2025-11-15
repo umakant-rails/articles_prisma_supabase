@@ -1,8 +1,6 @@
-import { db } from "@/db/client";
-import { articles } from "@/db/schema";
-import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/app/api/auth/getCurrentUser";
+import prisma from "@/lib/prisma";
 
 
 export async function GET(request: Request, context : { params: { id: string } }) {
@@ -14,21 +12,21 @@ export async function GET(request: Request, context : { params: { id: string } }
     const articleId = await Number(id);
     const userId = user?.id as number;
 
-    const result = await db.select()
-      .from(articles)
-      .where(and(
-        eq(articles.id, articleId),
-        eq(articles.userId, userId)
-      ));
+    const article = await prisma.article.findFirst({
+      where: {
+        id: articleId,
+        userId: userId,
+      },
+    });
 
-    if (result.length === 0) {
+    if (!article) {
       return NextResponse.json(
         { success: false, message: "Article not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ success: true, article: result[0] });
+    return NextResponse.json({ success: true, article });
   } catch (error) {
     console.error("Error fetching article:", error);
     return NextResponse.json(
@@ -57,22 +55,18 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
       );
     }
     if(user?.roleId === 1){
-      updatedArticle = await db
-        .update(articles)
-        .set({ authorId, tagId, title, content })
-        .where(eq(articles.id, articleId))
-        .returning();
+      updatedArticle = await prisma.article.update({
+        where: { id: articleId },
+        data: { authorId, tagId, title, content },
+      });
     } else {
-      updatedArticle = await db
-        .update(articles)
-        .set({ authorId, tagId, title, content })
-        .where(and(
-          eq(articles.id, articleId),
-          eq(articles.userId, userId)
-        ))
+       updatedArticle = await prisma.article.update({
+        where: { id: articleId, userId: userId, },
+        data: { authorId, tagId, title, content },
+      });
     }
 
-    return NextResponse.json({ success: true, author: updatedArticle[0] });
+    return NextResponse.json({ success: true, author: updatedArticle });
 
   } catch (error) {
     console.error("Error inserting article:", error);
@@ -97,21 +91,24 @@ export async function DELETE(
     const userId = user?.id as number;
     let deletedArticle = null;
 
-    if(user?.roleId === 1){
-      deletedArticle = await db
-        .delete(articles)
-        .where(eq(articles.id, articleId))
-        .returning();
-      } else {
-        deletedArticle = await db
-        .delete(articles)
-        .where(and(
-          eq(articles.id, articleId),
-          eq(articles.userId, userId)
-        )).returning();
-      }
+    const article = await prisma.article.findFirst({
+      where: {
+        id: articleId,
+        userId: userId,
+      },
+    });
 
-    if (deletedArticle.length === 0) {
+    if(user?.roleId === 1){
+      deletedArticle = await prisma.article.deleteMany({
+        where: {id: articleId}
+      })
+    } else {
+      deletedArticle = await prisma.article.deleteMany({
+        where: {id: articleId, userId}
+      })
+    }
+
+    if (deletedArticle.count === 0) {
       return NextResponse.json(
         { success: false, message: "Article not found" },
         { status: 404 }
@@ -121,7 +118,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       message: "Article deleted successfully",
-      author: deletedArticle[0],
+      author: article,
     });
   } catch (error) {
     console.error("Error deleting article:", error);

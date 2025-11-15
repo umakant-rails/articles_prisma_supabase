@@ -4,9 +4,8 @@ import { useDispatch, useSelector } from 'react-redux';
 // import { ReactTransliterate } from "react-transliterate";
 import { Editor } from 'primereact/editor';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { supabase } from '@/app/lib/supabaseClient';
 import { NewArticle } from '@/app/utils/interfaces';
-import { createArticle, getArticleBasicData } from '@/app/slilces/admin/adminArticleSlice';
+import { createArticle, getnewArticleData } from '@/app/slilces/admin/adminArticleSlice';
 import { useRouter } from 'next/navigation';
 
 
@@ -24,7 +23,7 @@ const AddArticle = () => {
 	const [formValues, setFormValues] = useState<NewArticle>(articleObj);
 	const {tags, authors} = useAppSelector(state => state.adminArticle)
 
-	useEffect(() => {dispatch(getArticleBasicData({})); }, []);
+	useEffect(() => {dispatch(getnewArticleData({})); }, []);
 
 	const onInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
 		const { name, value } = event.target;
@@ -58,7 +57,7 @@ const AddArticle = () => {
 			<div className='md:col-start-2 md:col-span-10 shadow-2xl bg-white border border-gray-200 p-6'>
 				<div className={`px-2 py-2 text-2xl text-blue-800 border-b-2 border-blue-500 shadow-lg 
 					mb-5 font-bold bg-blue-50`}>
-					रचना फॉर्म
+					New Article Form
 				</div>
 				<form className="py-5 px-5" onSubmit={onArticleSubmit}>
 					<div className='grid md:grid-cols-12 gap-6 mb-3'>
@@ -127,11 +126,11 @@ const AddArticle = () => {
 					<div className='mb-3'>
 						<button type="button" onClick={onArticleSubmit1} 
 							className="mr-5 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-							रचना जोड़े
+							Add Article
 						</button>
 						<button type="button" onClick={onCancel}
 							className="text-white bg-gray-500 hover:bg-gray-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-							रद्द करें
+							Reset
 						</button>
 					</div>
 				</form>
