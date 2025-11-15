@@ -1,17 +1,16 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-// import { ReactTransliterate } from "react-transliterate";
-import { Editor } from 'primereact/editor';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { NewArticle } from '@/app/utils/interfaces';
 import { createArticle, getnewArticleData } from '@/app/slilces/admin/adminArticleSlice';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 
 
 const articleObj: NewArticle = { 
 	authorId: 0,
-	userId: 1,
+	userId: 0,
 	tagId: 0,
 	title: "",
 	content: "",
@@ -20,16 +19,16 @@ const articleObj: NewArticle = {
 const AddArticle = () => {
 	const dispatch = useAppDispatch();
 	const router = useRouter();
+	const currentUser = useCurrentUser();
 	const [formValues, setFormValues] = useState<NewArticle>(articleObj);
 	const {tags, authors} = useAppSelector(state => state.adminArticle)
-
 	useEffect(() => {dispatch(getnewArticleData({})); }, []);
 
 	const onInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
 		const { name, value } = event.target;
 		if(name === "tagId" || name === "authorId"){
-			setFormValues({ ...formValues, [name]: Number(value) }); 
-		} else { setFormValues({ ...formValues, [name]: value }); }
+			setFormValues({ ...formValues, [name]: Number(value), userId: currentUser?.id }); 
+		} else { setFormValues({ ...formValues, [name]: value,  userId: currentUser?.id  }); }
 	}
 
 	const resetForm = () => {setFormValues(articleObj); }

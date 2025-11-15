@@ -11,7 +11,6 @@ export const getArticles = createAsyncThunk(
       if (response && response.status !== 200) {
         throw new Error(`HTTP error ${response.status}`);
       }
-      console.log(response, "+++++++++++++++++")
       const data = await response.data;
       return data;
     } catch (error: any) {

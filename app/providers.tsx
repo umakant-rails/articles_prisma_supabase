@@ -11,9 +11,10 @@ interface ProvidersProps {
 }
 
 export function Providers({ children, session }: ProvidersProps) {
+  
   return (
     <Provider store={store}>
-       <SessionProvider session={session}>{children}</SessionProvider>
+      <SessionProvider session={session}>{children}</SessionProvider>
     </Provider>
   );
 }

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import UserSideBar from './UserSideBar';
 import UserNavbar from './UserNavBar';
 
-const LayoutComponentComposer = ({ children,}: Readonly<{children: React.ReactNode;}>) => {
+const LayoutComponentComposer = ({ children }: Readonly<{children: React.ReactNode;}>) => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
