@@ -42,7 +42,7 @@
   Follow these steps to run the app locally:
 
   1. Clone the repository
-    ```git clone git@github.com:umakant-rails/articles_drizzle_supabase.git```
+    ```git clone git@github.com:umakant-rails/articles_prisma_supabase.git```
 
   2. Install dependencies
     ```npm install```
@@ -52,18 +52,16 @@
     Create a new project/database
 
   4. Configure environment variables
-    Create a .env.local file and add the following values:
+    Create a .env file and add the following values:
     ```
-    NEXT_PUBLIC_SUPABASE_URL=
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=
     DATABASE_URL=
-    SUPABASE_SERVICE_ROLE_KEY=
+    DIRECT_URL=
     NEXTAUTH_SECRET=```
 
   5. Run database migrations
   ```
-  npx drizzle-kit generate
-  npx drizzle-kit migrate
+  npx prisma generate
+  npx prisma db push
 ```
 
   6. Start the development server
